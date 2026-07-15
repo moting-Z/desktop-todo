@@ -223,12 +223,56 @@ function updateTrayMenu() {
 }
 
 function toggleAutoStart(enable) {
+  app.setLoginItemSettings({
+    openAtLogin: enable,
+    path: process.execPath
+  });
+
   writeQueue.enqueue(() => {
     const data = readData();
     data.config.autoStart = enable;
     writeData(data);
     updateTrayMenu();
     sendDelta({ type: 'config-changed', task: { autoStart: enable } });
+  });
+}
+
+function checkAndFixAutoStart() {
+  const settings = app.getLoginItemSettings();
+  const data = readData();
+
+  // If config says auto-start is on but OS disagrees, re-apply it
+  if (data.config.autoStart && !settings.openAtLogin) {
+    app.setLoginItemSettings({
+      openAtLogin: true,
+      path: process.execPath
+    });
+  }
+}
+
+function showFirstLaunchDialog() {
+  const data = readData();
+  if (data.config._firstLaunchDone) return;
+
+  const { dialog } = require('electron');
+  dialog.showMessageBox(mainWindow, {
+    type: 'question',
+    title: 'Desktop Todo',
+    message: '是否开机自启动？',
+    buttons: ['是', '否'],
+    defaultId: 0
+  }).then(({ response }) => {
+    const enable = response === 0;
+    writeQueue.enqueue(() => {
+      const data = readData();
+      data.config.autoStart = enable;
+      data.config._firstLaunchDone = true;
+      writeData(data);
+    });
+    if (enable) {
+      toggleAutoStart(true);
+    }
+    updateTrayMenu();
   });
 }
 
@@ -279,6 +323,13 @@ function createWindow() {
   // Create system tray (only once)
   if (!tray) {
     createTray();
+  }
+
+  // Auto-start: check/fix registry on startup, show first-launch dialog
+  if (!app._autoStartDone) {
+    checkAndFixAutoStart();
+    showFirstLaunchDialog();
+    app._autoStartDone = true;
   }
 
   // Purge old completed tasks on first window creation
