@@ -66,7 +66,7 @@ function purgeOldCompleted(data) {
   const sevenDays = 7 * 24 * 60 * 60 * 1000;
   data.tasks = data.tasks.filter(t => {
     if (!t.completed || !t.completedAt) return true;
-    return now - new Date(t.completedAt).getTime() < sevenDays;
+    return now - new Date(t.completedAt).getTime() <= sevenDays;
   });
   return data;
 }
@@ -207,6 +207,7 @@ function createWindow() {
 
   // Save bounds on move/resize
   mainWindow.on('resize', () => saveBounds(mainWindow));
+  mainWindow.on('move', () => saveBounds(mainWindow));
 }
 
 // DPI-aware bounds validation
