@@ -157,7 +157,9 @@ async function deleteTask(id) {
 async function editTask(id, text) {
   const trimmed = text.trim();
   if (!trimmed) return;
-  await window.electronAPI.editTask(id, trimmed);
+  debounce(`edit-${id}`, async () => {
+    await window.electronAPI.editTask(id, trimmed);
+  });
 }
 
 function startEdit(id, taskEl) {
