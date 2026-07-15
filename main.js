@@ -149,12 +149,11 @@ function sendDelta(delta) {
 function createTrayIcon(isDark) {
   const size = 16;
   const color = isDark ? '#FFFFFF' : '#333333';
-  const canvas = `data:image/svg+xml,${encodeURIComponent(`
-    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 16 16">
-      <rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="${color.replace('#', '%23')}" stroke-width="1.5"/>
-      <polyline points="4,8 7,11 12,5" fill="none" stroke="${color.replace('#', '%23')}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  `)}`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 16 16">
+    <rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="${color}" stroke-width="1.5"/>
+    <polyline points="4,8 7,11 12,5" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+  const canvas = `data:image/svg+xml,${encodeURIComponent(svg)}`;
   return nativeImage.createFromDataURL(canvas).resize({ width: 16, height: 16 });
 }
 
@@ -167,7 +166,7 @@ function createTray() {
   updateTrayMenu();
 
   tray.on('click', () => {
-    if (mainWindow) {
+    if (mainWindow && !mainWindow.isDestroyed()) {
       if (mainWindow.isVisible()) {
         mainWindow.hide();
       } else {
@@ -193,7 +192,7 @@ function updateTrayMenu() {
     {
       label: '显示/隐藏',
       click: () => {
-        if (mainWindow) {
+        if (mainWindow && !mainWindow.isDestroyed()) {
           if (mainWindow.isVisible()) {
             mainWindow.hide();
           } else {
@@ -229,6 +228,7 @@ function toggleAutoStart(enable) {
     data.config.autoStart = enable;
     writeData(data);
     updateTrayMenu();
+    sendDelta({ type: 'config-changed', task: { autoStart: enable } });
   });
 }
 
