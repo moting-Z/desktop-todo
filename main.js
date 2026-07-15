@@ -1,4 +1,4 @@
-const { app, BrowserWindow, screen, ipcMain, nativeTheme } = require('electron');
+const { app, BrowserWindow, screen, ipcMain, nativeTheme, nativeImage, Tray, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -128,6 +128,7 @@ function setupIpc() {
       const data = readData();
       data.config[key] = value;
       writeData(data);
+      updateTrayMenu();
       sendDelta({ type: 'config-changed', task: { [key]: value } });
       return true;
     });
@@ -144,6 +145,93 @@ function sendDelta(delta) {
   }
 }
 
+// === System Tray ===
+function createTrayIcon(isDark) {
+  const size = 16;
+  const color = isDark ? '#FFFFFF' : '#333333';
+  const canvas = `data:image/svg+xml,${encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 16 16">
+      <rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="${color.replace('#', '%23')}" stroke-width="1.5"/>
+      <polyline points="4,8 7,11 12,5" fill="none" stroke="${color.replace('#', '%23')}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  `)}`;
+  return nativeImage.createFromDataURL(canvas).resize({ width: 16, height: 16 });
+}
+
+function createTray() {
+  const isDark = nativeTheme.shouldUseDarkColors;
+  const icon = createTrayIcon(isDark);
+  tray = new Tray(icon);
+  tray.setToolTip('Desktop Todo');
+
+  updateTrayMenu();
+
+  tray.on('click', () => {
+    if (mainWindow) {
+      if (mainWindow.isVisible()) {
+        mainWindow.hide();
+      } else {
+        mainWindow.show();
+        mainWindow.focus();
+      }
+    }
+  });
+
+  nativeTheme.on('updated', () => {
+    const isDark = nativeTheme.shouldUseDarkColors;
+    tray.setImage(createTrayIcon(isDark));
+  });
+}
+
+function updateTrayMenu() {
+  if (!tray) return;
+
+  const data = readData();
+  const autoStartEnabled = data.config?.autoStart || false;
+
+  const menu = Menu.buildFromTemplate([
+    {
+      label: '显示/隐藏',
+      click: () => {
+        if (mainWindow) {
+          if (mainWindow.isVisible()) {
+            mainWindow.hide();
+          } else {
+            mainWindow.show();
+            mainWindow.focus();
+          }
+        }
+      }
+    },
+    {
+      label: '开机自启',
+      type: 'checkbox',
+      checked: autoStartEnabled,
+      click: (menuItem) => {
+        toggleAutoStart(menuItem.checked);
+      }
+    },
+    { type: 'separator' },
+    {
+      label: '退出',
+      click: () => {
+        app.isQuitting = true;
+        app.quit();
+      }
+    }
+  ]);
+  tray.setContextMenu(menu);
+}
+
+function toggleAutoStart(enable) {
+  writeQueue.enqueue(() => {
+    const data = readData();
+    data.config.autoStart = enable;
+    writeData(data);
+    updateTrayMenu();
+  });
+}
+
 // Single-instance lock
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
@@ -152,6 +240,7 @@ if (!gotLock) {
 }
 
 let mainWindow = null;
+let tray = null;
 
 function createWindow() {
   // Restore saved bounds or default to center of primary display
@@ -185,6 +274,11 @@ function createWindow() {
   if (!app._ipcSetup) {
     setupIpc();
     app._ipcSetup = true;
+  }
+
+  // Create system tray (only once)
+  if (!tray) {
+    createTray();
   }
 
   // Purge old completed tasks on first window creation
