@@ -1,0 +1,14 @@
+{
+  "name": "desktop-todo",
+  "version": "1.0.0",
+  "description": "Desktop sticky todo list",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  }
+}
