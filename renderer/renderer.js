@@ -134,8 +134,7 @@ function escapeHtml(str) {
 }
 
 // === Actions ===
-async function addTask() {
-  const text = input.value.trim();
+async function addTask(text) {
   if (!text) return;
   input.value = '';
   input.focus();
@@ -198,7 +197,8 @@ function finishEdit(id, input, taskEl, originalText) {
 input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     e.preventDefault();
-    debounce('add-task', addTask);
+    const text = input.value.trim();
+    debounce('add-task', () => addTask(text));
   }
 });
 

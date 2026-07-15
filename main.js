@@ -428,6 +428,9 @@ app.on('ready', createWindow);
 
 app.on('window-all-closed', () => {
   // Don't quit on Windows — app lives in tray
+  if (process.platform !== 'darwin') {
+    // Do nothing, app stays alive in tray
+  }
 });
 
 app.on('activate', () => {
