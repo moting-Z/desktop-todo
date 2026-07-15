@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desktop Todo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Cat emoji decoration -->
+    <span id="cat-emoji">🐱</span>
+
+    <!-- Input area -->
+    <div id="input-area">
+      <input type="text" id="task-input" placeholder="添加任务..." autofocus>
+    </div>
+
+    <!-- Active tasks -->
+    <div id="active-list"></div>
+
+    <!-- Completed section -->
+    <div id="completed-section">
+      <div id="completed-toggle">
+        <span id="completed-label">已完成 (0)</span>
+        <span id="completed-arrow">▶</span>
+      </div>
+      <div id="completed-list" class="collapsed"></div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  user-select: none;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+  /* Drag region: entire app background is draggable */
+  -webkit-app-region: drag;
+}
+
+/* Cat emoji — decorative, no interaction */
+#cat-emoji {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 16px;
+  opacity: 0.45;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-app-region: no-drag;
+}
+
+/* Input area */
+#input-area {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 24px;
+  -webkit-app-region: no-drag;
+}
+
+#task-input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 14px;
+  color: #fff;
+  outline: none;
+  -webkit-app-region: no-drag;
+}
+
+#task-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Active task list */
+#active-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  min-height: 40px;
+  -webkit-app-region: no-drag;
+}
+
+/* Scrollbar styling */
+#active-list::-webkit-scrollbar {
+  width: 4px;
+}
+#active-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
+
+/* Task item */
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  -webkit-app-region: no-drag;
+  animation: slideIn 0.2s ease-out;
+}
+
+.task-item.completing {
+  animation: slideOut 0.25s ease-in forwards;
+}
+
+.task-checkbox {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  -webkit-app-region: no-drag;
+}
+
+.task-checkbox:hover {
+  border-color: rgba(255, 255, 255, 0.8);
+}
+
+.task-text {
+  flex: 1;
+  color: #fff;
+  font-size: 14px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  cursor: default;
+  -webkit-app-region: no-drag;
+}
+
+.task-text.editing {
+  cursor: text;
+}
+
+.task-edit-input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 14px;
+  color: #fff;
+  outline: none;
+  -webkit-app-region: no-drag;
+}
+
+/* Completed section */
+#completed-section {
+  -webkit-app-region: no-drag;
+}
+
+#completed-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+#completed-label {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 12px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+#completed-arrow {
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 10px;
+  transition: transform 0.2s ease;
+}
+
+#completed-arrow.expanded {
+  transform: rotate(90deg);
+}
+
+#completed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+  transition: max-height 0.2s ease;
+}
+
+#completed-list.collapsed {
+  max-height: 0;
+}
+
+#completed-list:not(.collapsed) {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/* Completed task item */
+.completed-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  opacity: 0.55;
+  -webkit-app-region: no-drag;
+}
+
+.completed-item .task-text {
+  text-decoration: line-through;
+  font-size: 13px;
+}
+
+.delete-btn {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px;
+  -webkit-app-region: no-drag;
+}
+
+.delete-btn:hover {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Context menu */
+#context-menu {
+  position: absolute;
+  background: rgba(30, 30, 30, 0.95);
+  border-radius: 8px;
+  padding: 4px 0;
+  min-width: 120px;
+  display: none;
+  z-index: 100;
+  -webkit-app-region: no-drag;
+}
+
+#context-menu.visible {
+  display: block;
+}
+
+.context-menu-item {
+  padding: 6px 16px;
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.context-menu-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Animations */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-10px); max-height: 0; }
+  to { opacity: 1; transform: translateY(0); max-height: 40px; }
+}
+
+@keyframes slideOut {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(30px); }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; max-height: 40px; }
+  to { opacity: 0; max-height: 0; }
+}
+
+.task-item.deleting {
+  animation: fadeOut 0.2s ease forwards;
+}
