@@ -170,8 +170,7 @@ function createTray() {
       if (mainWindow.isVisible()) {
         mainWindow.hide();
       } else {
-        mainWindow.show();
-        mainWindow.focus();
+        showWindow();
       }
     }
   });
@@ -196,8 +195,7 @@ function updateTrayMenu() {
           if (mainWindow.isVisible()) {
             mainWindow.hide();
           } else {
-            mainWindow.show();
-            mainWindow.focus();
+            showWindow();
           }
         }
       }
@@ -408,11 +406,21 @@ function saveBounds(win) {
   });
 }
 
+function showWindow() {
+  if (!mainWindow) return;
+  const bounds = mainWindow.getBounds();
+  const valid = validateBounds(bounds);
+  if (valid.x !== bounds.x || valid.y !== bounds.y) {
+    mainWindow.setBounds(valid);
+  }
+  mainWindow.show();
+  mainWindow.focus();
+}
+
 app.on('second-instance', () => {
   if (mainWindow) {
     if (mainWindow.isMinimized()) mainWindow.restore();
-    mainWindow.show();
-    mainWindow.focus();
+    showWindow();
   }
 });
 
@@ -423,7 +431,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('activate', () => {
-  if (mainWindow) mainWindow.show();
+  if (mainWindow) showWindow();
 });
 
 // Mark app as quitting (used by close handler to allow actual quit)
