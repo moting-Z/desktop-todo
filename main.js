@@ -225,7 +225,8 @@ function updateTrayMenu() {
 function toggleAutoStart(enable) {
   app.setLoginItemSettings({
     openAtLogin: enable,
-    path: process.execPath
+    path: process.execPath,
+    args: ['--hidden']
   });
 
   writeQueue.enqueue(() => {
@@ -241,12 +242,18 @@ function checkAndFixAutoStart() {
   const settings = app.getLoginItemSettings();
   const data = readData();
 
-  // If config says auto-start is on but OS disagrees, re-apply it
-  if (data.config.autoStart && !settings.openAtLogin) {
-    app.setLoginItemSettings({
-      openAtLogin: true,
-      path: process.execPath
-    });
+  // If config says auto-start is on, ensure OS setting matches
+  // Also check if the executable path has changed
+  if (data.config.autoStart) {
+    const currentPath = process.execPath;
+    const registeredPath = settings.openAtLogin ? settings.path : null;
+    if (!settings.openAtLogin || registeredPath !== currentPath) {
+      app.setLoginItemSettings({
+        openAtLogin: true,
+        path: currentPath,
+        args: ['--hidden']
+      });
+    }
   }
 }
 
@@ -271,8 +278,9 @@ function showFirstLaunchDialog() {
     });
     if (enable) {
       toggleAutoStart(true);
+    } else {
+      updateTrayMenu();
     }
-    updateTrayMenu();
   });
 }
 
@@ -313,6 +321,11 @@ function createWindow() {
   });
 
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+
+  // If launched with --hidden (auto-start), don't show the window
+  if (process.argv.includes('--hidden')) {
+    mainWindow.hide();
+  }
 
   // Setup IPC handlers (only once)
   if (!app._ipcSetup) {
